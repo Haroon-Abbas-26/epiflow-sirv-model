@@ -1,0 +1,17 @@
+# R / RStudio
+.Rhistory
+.RData
+.Rproj.user/
+*.Rproj
+
+# macOS
+.DS_Store
+
+# Rendered/intermediate outputs
+*_cache/
+*_files/
+.quarto/
+
+# Local-only secrets/config
+.Renviron
+.env

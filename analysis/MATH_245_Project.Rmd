@@ -1,0 +1,480 @@
+---
+title: "MATH245 Summative Review"
+author: Haroon Abbas
+output: pdf_document
+---
+Question 1 [3 marks]
+State three assumptions underpinning the SIR model which make it unrealistic in terms of modelling infectious
+disease transmission in a human population. To gain full credit you need three valid assumptions.
+
+i) One assumption that is made is that there is a homogeneous mixing of the both the susceptible and the infected. Another assumption is that the population stays constant in time, which is not a feasible assumption to be making in a human population because the population of the species is ever fluctuating and is not constant in time. Another assumption that is made is that each individual in the SIR model is given an equal probabilistic statistic of being infected, however this is not realistic as certain individuals would be more or less likely to be infected and the effect of the disease on any given individual would differ.
+
+Question 2 [2 marks] In terms of the SIR model given above it can be seen that:
+$\frac{dx}{dt}+\frac{dy}{dt}+\frac{dz}{dt}=0$, provides us with the rate of change of a given measure. If we now integrate we will achieve the equation $x(t)+y(t)+z(t)$. The sum of $x(t)+y(t)+z(t)$ provides us with the information of the total number of individuals in the population at the time the model was projected.
+The 3-dimensional model is equivalent to the 2-dimensional model because:
+\[
+\hspace{-3.35cm}\frac{dx}{dt}+\frac{dy}{dt}+\frac{dz}{dt}=0
+\]
+\[
+\hspace{-0.1cm}\frac{dz}{dt}=-\frac{dx}{dt}-\frac{dy}{dt}
+\]
+\[
+\hspace{-1.3cm}\frac{dz}{dt}=\gamma y
+\]
+\[
+\hspace{-2.5cm}-\frac{dx}{dt}-\frac{dy}{dt}=\gamma y
+\]
+so
+\[
+\hspace{-0.15cm}\frac{dy}{dt}=-\frac{dx}{dt}-\gamma y
+\]
+\[
+\hspace{-0.23cm}\frac{dy}{dt}=\beta x y-\gamma y
+\]
+\[
+\hspace{-0.15cm}\frac{dx}{dt}=-\frac{dy}{dt}-\gamma y
+\]
+\[
+\hspace{-0.8cm}\frac{dx}{dt}=-\beta x y
+\]
+
+Question 3 [15 marks]
+a. Runge–Kutta method is an effective and much utilized method for solving the initial-value problems of differential equations. The Runge–Kutta method can be used to construct high order accurate numerical method by functions without needing the high order derivatives of functions.[1]
+The code that has been produced used Classical $4^{th}$ order modelling which had been manipulated from a similar python program. This was the easiest to grasp whilst still being one of the most efficient. Initially Euler's Method was implemented but it was not as accurate as the Runge-Kutta.
+
+
+```{r}
+# Initial ODE Functions
+
+dx_dt <- function(t, x, y,beta) {
+  return(-beta * x * y)
+}
+
+dy_dt <- function(t, x, y,beta,gamma) {
+  return(beta * x * y - gamma * y)
+}
+
+#Applying Classical Runge-Kutta Method
+rungeKutta<-function (T,beta,gamma,x_0,y_0,h){
+  N<-x_0+y_0
+  p<-floor(T/h)
+
+  x<-c(x_0,rep(0,p))
+  y<-c(y_0,rep(0,p))
+  z<-c(rep(0,p+1))
+
+  for (i in 1:p){
+    x_old<-x[i]
+    y_old<-y[i]
+
+    #Generating RK1 Terms
+    x_k_1<-h*dx_dt(i,x_old,y_old,beta)
+    y_k_1<-h*dy_dt(i,x_old,y_old,beta,gamma)
+
+    #Generating RK2 Terms
+    x_k_2<-h*dx_dt(i+h/2,x_old+0.5*x_k_1,y_old+0.5*y_k_1,beta)
+    y_k_2<-h*dy_dt(i+h/2,x_old+0.5*x_k_1,y_old+0.5*y_k_1,beta,gamma)
+
+    # Generating RK3 Terms
+    x_k_3<-h*dx_dt(i+h/2,x_old+0.5*x_k_2,y_old+0.5*y_k_2,beta)
+    y_k_3<-h*dy_dt(i+h/2,x_old+0.5*x_k_2,y_old+0.5*y_k_2,beta,gamma)
+
+    # Generating RK4 Terms
+    x_k_4<-h*dx_dt(i+h,x_old+x_k_3,y_old+y_k_3,beta)
+    y_k_4<-h*dy_dt(i+h,x_old+x_k_3,y_old+y_k_3,beta,gamma)
+
+    # Iterative Formula that gives Weighted Average of Four Coefficients
+    x[i+1]<-x_old+(x_k_1+2*x_k_2+2*x_k_3+x_k_4)/6
+    y[i+1]<-y_old+(y_k_1+2*y_k_2+2*y_k_3+y_k_4)/6
+  }
+  {
+  z<-N-x-y
+
+  x_h<-x[c(seq(1,p+1,by=round(1/h)))]
+  y_h<-y[c(seq(1,p+1,by=round(1/h)))]
+  z_h<-z[c(seq(1,p+1,by=round(1/h)))]
+
+}
+
+  plot(0:T,x_h,type="l",col="red",ylim=c(0,1),ylab="Proportion of Infected",
+       xlab="Days")
+  lines(0:T,y_h,col="blue")
+  lines(0:T,z_h,col="yellow")
+
+  results<-data.frame("Day"=0:T, "Susceptible"=round(x_h,digits=5),
+                       "Infectious"=round(y_h,digits=5),
+                       "Recovered"=round(z_h,digits=5))
+  return(results[c(seq(1, TRUE+2,2)),])
+
+}
+
+rungeKutta(40,0.6,0.2,0.9,0.1,0.1)
+
+```
+The graph represents the plot of the of the 'Susceptible', population, the red line, the 'Infected' population,the line with the blue highlight, and 'Recovered' population,the yellow line. From the graph you can derive the conclusion that initially the 'S' value is the dominant figure. This is down mainly to the fact that there is limited exposure to the contagion in the beginning and most of the population are susceptible to the disease. However, as time wains on the 'S' value exponentially decreases, the 'I' and 'R' values on the other hand increase pretty rapidly. This is because as the days increase exposure to the virus increases and with these specific set of results we can determine that most of the population recover from the disease and build a certain level of immunity.
+```{r}
+dx_dt <- function(t, x, y,beta){
+  return(-beta * x * y)
+}
+
+dy_dt <- function(t, x, y,beta,gamma) {
+  return(beta * x * y - gamma * y)
+}
+
+#Applying Classical Runge-Kutta Method
+rungeKutta<-function (T,beta,gamma,x_0,y_0,h){
+  N<-x_0+y_0
+  p<-floor(T/h)
+
+  x<-c(x_0,rep(0,p))
+  y<-c(y_0,rep(0,p))
+  z<-c(rep(0,p+1))
+
+  for (i in 1:p){
+    x_old<-x[i]
+    y_old<-y[i]
+
+    #Generating RK1 Terms
+    x_k_1<-h*dx_dt(i,x_old,y_old,beta)
+    y_k_1<-h*dy_dt(i,x_old,y_old,beta,gamma)
+
+    #Generating RK2 Terms
+    x_k_2<-h*dx_dt(i+h/2,x_old+0.5*x_k_1,y_old+0.5*y_k_1,beta)
+    y_k_2<-h*dy_dt(i+h/2,x_old+0.5*x_k_1,y_old+0.5*y_k_1,beta,gamma)
+
+    # Generating RK3 Terms
+    x_k_3<-h*dx_dt(i+h/2,x_old+0.5*x_k_2,y_old+0.5*y_k_2,beta)
+    y_k_3<-h*dy_dt(i+h/2,x_old+0.5*x_k_2,y_old+0.5*y_k_2,beta,gamma)
+
+    # Generating RK4 Terms
+    x_k_4<-h*dx_dt(i+h,x_old+x_k_3,y_old+y_k_3,beta)
+    y_k_4<-h*dy_dt(i+h,x_old+x_k_3,y_old+y_k_3,beta,gamma)
+
+    # Iterative Formula that gives Weighted Average of Four Coefficients
+    x[i+1]<-x_old+(x_k_1+2*x_k_2+2*x_k_3+x_k_4)/6
+    y[i+1]<-y_old+(y_k_1+2*y_k_2+2*y_k_3+y_k_4)/6
+  }
+  {
+  z<-N-x-y
+
+  x_h<-x[c(seq(1,p+1,by=round(1/h)))]
+  y_h<-y[c(seq(1,p+1,by=round(1/h)))]
+  z_h<-z[c(seq(1,p+1,by=round(1/h)))]
+
+}
+
+
+  results<-data.frame("Day"=0:T,  "Infectious"=round(y_h,digits=5))
+  return(results[c(seq(1, TRUE+2,1)),])
+
+}
+graph1 = rungeKutta(40,0.6,0.2,0.9,0.1,0.1)
+graph2 = rungeKutta(40,0.1,0.2,0.9,0.1,0.1)
+Days = graph1[[1]]
+Value = graph1[[2]]
+Days2 = graph2[[1]]
+Value2 = graph2[[2]]
+plot(Days, Value,type = "l" ,col = 'red')
+lines(Days2, Value2, col = 'blue')
+
+
+
+
+
+```
+
+
+```{r}
+# Initial ODE Functions
+
+dx_dt <- function(t, x, y,beta) {
+  return(-beta * x * y)
+}
+
+dy_dt <- function(t, x, y,beta,gamma) {
+  return(beta * x * y - gamma * y)
+}
+
+#Applying Classical Runge-Kutta Method
+rungeKutta<-function (T,beta,gamma,x_0,y_0,h){
+  N<-x_0+y_0
+  p<-floor(T/h)
+
+  x<-c(x_0,rep(0,p))
+  y<-c(y_0,rep(0,p))
+  z<-c(rep(0,p+1))
+
+  for (i in 1:p){
+    x_old<-x[i]
+    y_old<-y[i]
+
+    #Generating RK1 Terms
+    x_k_1<-h*dx_dt(i,x_old,y_old,beta)
+    y_k_1<-h*dy_dt(i,x_old,y_old,beta,gamma)
+
+    #Generating RK2 Terms
+    x_k_2<-h*dx_dt(i+h/2,x_old+0.5*x_k_1,y_old+0.5*y_k_1,beta)
+    y_k_2<-h*dy_dt(i+h/2,x_old+0.5*x_k_1,y_old+0.5*y_k_1,beta,gamma)
+
+    # Generating RK3 Terms
+    x_k_3<-h*dx_dt(i+h/2,x_old+0.5*x_k_2,y_old+0.5*y_k_2,beta)
+    y_k_3<-h*dy_dt(i+h/2,x_old+0.5*x_k_2,y_old+0.5*y_k_2,beta,gamma)
+
+    # Generating RK4 Terms
+    x_k_4<-h*dx_dt(i+h,x_old+x_k_3,y_old+y_k_3,beta)
+    y_k_4<-h*dy_dt(i+h,x_old+x_k_3,y_old+y_k_3,beta,gamma)
+
+    # Iterative Formula that gives Weighted Average of Four Coefficients
+    x[i+1]<-x_old+(x_k_1+2*x_k_2+2*x_k_3+x_k_4)/6
+    y[i+1]<-y_old+(y_k_1+2*y_k_2+2*y_k_3+y_k_4)/6
+  }
+  {
+  z<-N-x-y
+
+  x_h<-x[c(seq(1,p+1,by=round(1/h)))]
+  y_h<-y[c(seq(1,p+1,by=round(1/h)))]
+  z_h<-z[c(seq(1,p+1,by=round(1/h)))]
+
+}
+
+  plot(0:T,x_h,type="l",col="red",ylim=c(0,1),ylab="Value",
+       xlab="Days")
+  lines(0:T,y_h,col="blue")
+  lines(0:T,z_h,col="yellow")
+
+  results<-data.frame("Day"=0:T, "Susceptible"=round(x_h,digits=5),
+                       "Infectious"=round(y_h,digits=5),
+                       "Recovered"=round(z_h,digits=5))
+  return(results[c(seq(1, TRUE+2,2)),])
+
+}
+
+rungeKutta(7,5,0.2,0.9,0.1,0.1)
+```
+```{r}
+#6c
+# Initial ODE Functions
+
+dx_dt <- function(t, x, y,beta) {
+  return(-beta * x * y)
+}
+
+dy_dt <- function(t, x, y,beta,gamma) {
+  return(beta * x * y - gamma * y)
+}
+
+#Applying Classical Runge-Kutta Method
+rungeKutta<-function (T,beta,gamma,x_0,y_0,h){
+  N<-x_0+y_0
+  p<-floor(T/h)
+
+  x<-c(x_0,rep(0,p))
+  y<-c(y_0,rep(0,p))
+  z<-c(rep(0,p+1))
+
+  for (i in 1:p){
+    x_old<-x[i]
+    y_old<-y[i]
+
+    #Generating RK1 Terms
+    x_k_1<-h*dx_dt(i,x_old,y_old,beta)
+    y_k_1<-h*dy_dt(i,x_old,y_old,beta,gamma)
+
+    #Generating RK2 Terms
+    x_k_2<-h*dx_dt(i+h/2,x_old+0.5*x_k_1,y_old+0.5*y_k_1,beta)
+    y_k_2<-h*dy_dt(i+h/2,x_old+0.5*x_k_1,y_old+0.5*y_k_1,beta,gamma)
+
+    # Generating RK3 Terms
+    x_k_3<-h*dx_dt(i+h/2,x_old+0.5*x_k_2,y_old+0.5*y_k_2,beta)
+    y_k_3<-h*dy_dt(i+h/2,x_old+0.5*x_k_2,y_old+0.5*y_k_2,beta,gamma)
+
+    # Generating RK4 Terms
+    x_k_4<-h*dx_dt(i+h,x_old+x_k_3,y_old+y_k_3,beta)
+    y_k_4<-h*dy_dt(i+h,x_old+x_k_3,y_old+y_k_3,beta,gamma)
+
+    # Iterative Formula that gives Weighted Average of Four Coefficients
+    x[i+1]<-x_old+(x_k_1+2*x_k_2+2*x_k_3+x_k_4)/6
+    y[i+1]<-y_old+(y_k_1+2*y_k_2+2*y_k_3+y_k_4)/6
+  }
+  {
+  z<-N-x-y
+
+  x_h<-x[c(seq(1,p+1,by=round(1/h)))]
+  y_h<-y[c(seq(1,p+1,by=round(1/h)))]
+  z_h<-z[c(seq(1,p+1,by=round(1/h)))]
+
+}
+
+  plot(0:T,x_h,type="l",col="red",ylim=c(0,0.4),ylab="Value",
+       xlab="Days")
+  lines(0:T,y_h,col="blue")
+  lines(0:T,z_h,col="yellow")
+
+  results<-data.frame("Day"=0:T, "Susceptible"=round(x_h,digits=5),
+                       "Infectious"=round(y_h,digits=5),
+                       "Recovered"=round(z_h,digits=5))
+  return(results[c(seq(1, TRUE+1,2)),])
+
+}
+
+rungeKutta(40,0.6,0.2,20/100,20/100,0.1)
+
+```
+
+# Question 6
+Utilizing the code from the question 3b) the code designed for question 6) takes into account the 2-dimensional ODE function which suppresses the $\frac{dz}{dt}$ differential, which means that in the new SIRV model we can apply a similar approach and so we need only create a Runge-Kutta function that incorporates the $\frac{dx}{dt},\frac{dy}{dt}$ and the $\frac{dv}{dt}$ differentials. However we still plot the $\frac{dz}{dt}$ variable as we still need to graph the 'Recovered' portion of the population as it is still a sufficient result to plot and will aid us in deciphering the meaning of the data collected.
+```{r}
+dx_dt<-function(t,x,y,beta,mu){
+  return(-beta*x*y-mu*x)
+}
+dy_dt<-function(t,x,y,beta,gamma){
+  return(beta*x*y-gamma*y)
+}
+dv_dt<-function(t,x,mu){
+  return(mu*x)
+}
+
+SIRV<-function(T,mu,beta,gamma,x_0,y_0,v_0,h){
+  N<-x_0+y_0+v_0
+  p<-floor(T/h)
+  x<-c(x_0,rep(0,p))
+  y<-c(y_0,rep(0,p))
+  v<-c(v_0,rep(0,p))
+  for(i in 1:p){
+    x_old<-x[i]
+    y_old<-y[i]
+    v_old<-v[i]
+
+    #Generating K1 Terms
+    x_k_1<-h*dx_dt(i,x_old,y_old,beta,mu)
+    y_k_1<-h*dy_dt(i,x_old,y_old,beta,gamma)
+    v_k_1<-h*dv_dt(i,x_old,mu)
+
+    #Generating K2 Terms
+    x_k_2<-h*dx_dt(i+0.5*h,x_old+0.5*x_k_1,y_old+0.5*y_k_1,beta,mu)
+    y_k_2<-h*dy_dt(i+0.5*h,x_old+0.5*x_k_1,y_old+0.5*y_k_1,beta,gamma)
+    v_k_2<-h*dv_dt(i+0.5*h,x_old+0.5*x_k_1,mu)
+
+    #Generating K3 Terms
+    x_k_3<-h*dx_dt(i+0.5*h,x_old+0.5*x_k_2,y_old+0.5*y_k_2,beta,mu)
+    y_k_3<-h*dy_dt(i+0.5*h,x_old+0.5*x_k_2,y_old+0.5*y_k_2,beta,gamma)
+    v_k_3<-h*dv_dt(i+0.5*h,x_old+0.5*x_k_2,mu)
+
+    #Generating K4 Terms
+    x_k_4<-h*dx_dt(i+h,x_old+x_k_3,y_old+y_k_3,beta,mu)
+    y_k_4<-h*dy_dt(i+h,x_old+x_k_3,y_old+y_k_3,beta,gamma)
+    v_k_4<-h*dv_dt(i+h,x_old+x_k_3,mu)
+
+    # Iterative Formula that gives Weighted Average of Four Coefficients
+    x[i+1]<-x_old+(x_k_1+2*x_k_2+2*x_k_3+x_k_4)/6
+    y[i+1]<-y_old+(y_k_1+2*y_k_2+2*y_k_3+y_k_4)/6
+    v[i+1]<-v_old+(v_k_1+2*v_k_2+2*v_k_3+v_k_4)/6
+  }
+  z<-N-x-y-v
+
+  x_h<-x[c(seq(1,p+1,by=round(1/h)))]
+  y_h<-y[c(seq(1,p+1,by=round(1/h)))]
+  z_h<-z[c(seq(1,p+1,by=round(1/h)))]
+  v_h<-v[c(seq(1,p+1,by=round(1/h)))]
+
+  plot(seq(0, TRUE,1),x_h,type="l",col="red",ylim=c(0,1),
+       ylab="Value",xlab="Days")
+  lines(seq(0, TRUE,1),y_h,col="blue")
+  lines(seq(0, TRUE,1),z_h,col="yellow")
+  lines(seq(0, TRUE,1),v_h,col="green")
+
+}
+SIRV(200,0.002,0.14,0.1,0.996,0.004,0,1)
+
+```
+```{r echo=FALSE}
+#Question 5
+omicron_path <- file.path("data", "omicron.csv")
+if (file.exists(omicron_path)) {
+  omicron <- read.csv(omicron_path)
+  cases <- omicron[[2]]
+  proportion <- function(y_i, N) {
+    y_i / N
+  }
+  y <- c(proportion(cases, 56490048))
+  plot(
+    y,
+    type = "l",
+    ylab = "Proportion of Cases",
+    xlab = "Number of days from 2021-11-15"
+  )
+} else {
+  plot.new()
+  title("Add data/omicron.csv to reproduce this figure")
+}
+
+```
+d)
+```{r}
+# Initial ODE Functions
+
+dx_dt <- function(t, x, y,beta) {
+  return(-beta * x * y)
+}
+
+dy_dt <- function(t, x, y,beta,gamma) {
+  return(beta * x * y - gamma * y)
+}
+
+#Applying Classical Runge-Kutta Method
+rungeKutta<-function (T,beta,gamma,x_0,y_0,h){
+  N<-x_0+y_0
+  p<-floor(T/h)
+
+  x<-c(x_0,rep(0,p))
+  y<-c(y_0,rep(0,p))
+  z<-c(rep(0,p+1))
+
+  for (i in 1:p){
+    x_old<-x[i]
+    y_old<-y[i]
+
+    #Generating RK1 Terms
+    x_k_1<-h*dx_dt(i,x_old,y_old,beta)
+    y_k_1<-h*dy_dt(i,x_old,y_old,beta,gamma)
+
+    #Generating RK2 Terms
+    x_k_2<-h*dx_dt(i+h/2,x_old+0.5*x_k_1,y_old+0.5*y_k_1,beta)
+    y_k_2<-h*dy_dt(i+h/2,x_old+0.5*x_k_1,y_old+0.5*y_k_1,beta,gamma)
+
+    # Generating RK3 Terms
+    x_k_3<-h*dx_dt(i+h/2,x_old+0.5*x_k_2,y_old+0.5*y_k_2,beta)
+    y_k_3<-h*dy_dt(i+h/2,x_old+0.5*x_k_2,y_old+0.5*y_k_2,beta,gamma)
+
+    # Generating RK4 Terms
+    x_k_4<-h*dx_dt(i+h,x_old+x_k_3,y_old+y_k_3,beta)
+    y_k_4<-h*dy_dt(i+h,x_old+x_k_3,y_old+y_k_3,beta,gamma)
+
+    # Iterative Formula that gives Weighted Average of Four Coefficients
+    x[i+1]<-x_old+(x_k_1+2*x_k_2+2*x_k_3+x_k_4)/6
+    y[i+1]<-y_old+(y_k_1+2*y_k_2+2*y_k_3+y_k_4)/6
+  }
+  {
+  z<-N-x-y
+
+  x_h<-x[c(seq(1,p+1,by=round(1/h)))]
+  y_h<-y[c(seq(1,p+1,by=round(1/h)))]
+  z_h<-z[c(seq(1,p+1,by=round(1/h)))]
+
+}
+
+  plot(0:T,x_h,type="l",col="red",ylim=c(0,1),ylab="Value",
+       xlab="Days")
+  lines(0:T,y_h,col="blue")
+  lines(0:T,z_h,col="yellow")
+
+  results<-data.frame("Day"=0:T, "Susceptible"=round(x_h,digits=5),
+                       "Infectious"=round(y_h,digits=5),
+                       "Recovered"=round(z_h,digits=5))
+  return(results[c(seq(1, TRUE+2,2)),])
+
+}
+
+rungeKutta(200,0.14,0.2,0.9,0.1,0.1)
+
+```
